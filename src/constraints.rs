@@ -40,6 +40,17 @@ impl AllocationConstraints {
         })
     }
 
+    pub(crate) fn validate_total(&self, total: u64) -> Result<(), AllocationError> {
+        if (self.min_total..=self.max_total).contains(&total) {
+            return Ok(());
+        }
+        Err(AllocationError::InfeasibleTotal {
+            total,
+            min_total: self.min_total,
+            max_total: self.max_total,
+        })
+    }
+
     /// Returns the required number of allocations.
     pub fn allocation_count(&self) -> usize {
         self.allocation_count

@@ -6,18 +6,13 @@ use crate::{AllocationConstraints, AllocationError};
 /// constraints' inclusive bounds. The `seed` makes the result reproducible.
 /// Different seeds may produce different valid allocations. No claim of
 /// cryptographic security or perfectly uniform sampling is made.
+/// Use the `secure` feature and `allocate_secure` when amounts must be unpredictable.
 pub fn allocate(
     total: u64,
     constraints: &AllocationConstraints,
     seed: u64,
 ) -> Result<Vec<u64>, AllocationError> {
-    if total < constraints.min_total() || total > constraints.max_total() {
-        return Err(AllocationError::InfeasibleTotal {
-            total,
-            min_total: constraints.min_total(),
-            max_total: constraints.max_total(),
-        });
-    }
+    constraints.validate_total(total)?;
 
     let mut rng = SplitMix64(seed);
     let mut remaining = total;

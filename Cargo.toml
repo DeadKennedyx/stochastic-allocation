@@ -9,6 +9,16 @@ repository = "https://github.com/DeadKennedyx/stochastic-allocation"
 keywords = ["allocation", "integer", "constraints"]
 categories = ["algorithms", "mathematics"]
 
+[package.metadata.docs.rs]
+features = ["secure"]
+
 [lib]
 name = "stochastic_allocation"
 path = "src/lib.rs"
+
+[features]
+secure = ["dep:getrandom", "dep:num-bigint"]
+
+[dependencies]
+getrandom = { version = "0.4", features = ["std"], optional = true }
+num-bigint = { version = "0.4", optional = true }

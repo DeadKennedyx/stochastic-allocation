@@ -8,10 +8,14 @@
 mod allocation;
 mod constraints;
 mod error;
+#[cfg(feature = "secure")]
+mod secure;
 
 pub use allocation::allocate;
 pub use constraints::AllocationConstraints;
 pub use error::AllocationError;
+#[cfg(feature = "secure")]
+pub use secure::{allocate_secure, SecureAllocationError};
 
 #[cfg(test)]
 mod tests {
