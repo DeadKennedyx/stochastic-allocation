@@ -46,13 +46,6 @@ fee policy. Show percentages only after computing the integer amounts.
 Run `cargo test` to check the distribution, bounds, totals, and error paths.
 See `examples/basic.rs` for a complete program.
 
-## Migrating from 0.1
-
-Remove `features = ["secure"]` from the dependency if present. Replace
-`allocate_secure(total, &bounds)` or `allocate(total, &bounds, seed)` with
-`allocate(total, &bounds)`. Handle errors directly as `AllocationError`,
-including `AllocationError::Entropy` if the OS random source fails.
-
 ## License
 
 Licensed under either the MIT License or Apache License, Version 2.0, at your
