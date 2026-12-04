@@ -1,0 +1,14 @@
+[package]
+name = "stochastic-allocation"
+version = "0.1.0"
+edition = "2021"
+description = "A lightweight library for exact integer resource allocation under bounds"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/DeadKennedyx/stochastic-allocation"
+keywords = ["allocation", "integer", "constraints"]
+categories = ["algorithms", "mathematics"]
+
+[lib]
+name = "stochastic_allocation"
+path = "src/lib.rs"
