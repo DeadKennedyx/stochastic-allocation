@@ -1,17 +1,26 @@
+use std::fmt;
+
 use crate::AllocationError;
 
 /// Inclusive lower and upper bounds for each allocation.
 ///
 /// Instances are validated at construction, including aggregate capacity
 /// overflow checks. `allocation_count` must be non-zero and `min` must not
-/// exceed `max`.
-#[derive(Clone, Debug, Eq, PartialEq)]
+/// exceed `max`. Debug formatting omits the configured values.
+#[derive(Clone, Eq, PartialEq)]
 pub struct AllocationConstraints {
     allocation_count: usize,
     min: u64,
     max: u64,
     min_total: u64,
     max_total: u64,
+}
+
+impl fmt::Debug for AllocationConstraints {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AllocationConstraints")
+            .finish_non_exhaustive()
+    }
 }
 
 impl AllocationConstraints {

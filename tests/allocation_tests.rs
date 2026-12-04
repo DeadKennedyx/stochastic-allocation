@@ -54,6 +54,36 @@ fn rejects_result_capacity_that_cannot_be_reserved() {
 }
 
 #[test]
+fn diagnostics_omit_allocation_amounts() {
+    let bounds = AllocationConstraints::new(4, 111_111, 222_222).unwrap();
+    let invalid_bounds = AllocationConstraints::new(4, 222_222, 111_111).unwrap_err();
+    let infeasible_total = allocate(123_456, &bounds).unwrap_err();
+
+    let mut diagnostics = vec![format!("{bounds:?}"), format!("{bounds:#?}")];
+    for error in [invalid_bounds, infeasible_total] {
+        diagnostics.extend([
+            error.to_string(),
+            format!("{error:?}"),
+            format!("{error:#?}"),
+        ]);
+    }
+    for diagnostic in diagnostics {
+        for value in [
+            111_111,
+            222_222,
+            123_456,
+            bounds.min_total(),
+            bounds.max_total(),
+        ] {
+            assert!(
+                !diagnostic.contains(&value.to_string()),
+                "amount in diagnostic"
+            );
+        }
+    }
+}
+
+#[test]
 fn handles_zero_and_extreme_values() {
     let zeros = AllocationConstraints::new(4, 0, 0).unwrap();
     assert_eq!(allocate(0, &zeros).unwrap(), vec![0; 4]);

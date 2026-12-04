@@ -2,7 +2,8 @@ use std::error::Error;
 use std::fmt;
 
 /// Errors returned when constraints are invalid or a total cannot be allocated.
-#[derive(Clone, Debug, Eq, PartialEq)]
+/// Formatting an error omits amounts and bounds. Callers can inspect the fields directly.
+#[derive(Clone, Eq, PartialEq)]
 pub enum AllocationError {
     /// No allocations were requested.
     ZeroAllocations,
@@ -26,20 +27,26 @@ impl fmt::Display for AllocationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::ZeroAllocations => write!(f, "allocation count must be greater than zero"),
-            Self::InvalidBounds { min, max } => {
-                write!(f, "minimum allocation {min} exceeds maximum {max}")
-            }
+            Self::InvalidBounds { .. } => f.write_str("minimum allocation exceeds maximum"),
             Self::ArithmeticOverflow => write!(f, "integer overflow while validating allocation"),
             Self::AllocationFailure => write!(f, "could not reserve memory for allocation results"),
             Self::Entropy(err) => write!(f, "could not obtain system randomness: {err}"),
-            Self::InfeasibleTotal {
-                total,
-                min_total,
-                max_total,
-            } => write!(
-                f,
-                "total {total} is outside feasible range {min_total}..={max_total}"
-            ),
+            Self::InfeasibleTotal { .. } => f.write_str("total is outside the feasible range"),
+        }
+    }
+}
+
+impl fmt::Debug for AllocationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ZeroAllocations => f.write_str("ZeroAllocations"),
+            Self::InvalidBounds { .. } => f.debug_struct("InvalidBounds").finish_non_exhaustive(),
+            Self::ArithmeticOverflow => f.write_str("ArithmeticOverflow"),
+            Self::AllocationFailure => f.write_str("AllocationFailure"),
+            Self::Entropy(err) => f.debug_tuple("Entropy").field(err).finish(),
+            Self::InfeasibleTotal { .. } => {
+                f.debug_struct("InfeasibleTotal").finish_non_exhaustive()
+            }
         }
     }
 }
