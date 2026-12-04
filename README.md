@@ -7,19 +7,16 @@ out of scope.
 
 ## Usage
 
-### Unpredictable amounts
-
-Enable the `secure` Cargo feature on your `stochastic-allocation` dependency.
-Call `allocate_secure` with integer amounts in a single asset's smallest unit.
+Call `allocate` with integer amounts in a single asset's smallest unit.
 
 ```rust
-use stochastic_allocation::{allocate_secure, AllocationConstraints};
+use stochastic_allocation::{allocate, AllocationConstraints};
 
 // Illustrative quote limits and a spendable total in satoshis.
 let bounds = AllocationConstraints::new(4, 100_000, 600_000)?;
-let tranches = allocate_secure(1_000_000, &bounds)?;
+let tranches = allocate(1_000_000, &bounds)?;
 assert_eq!(tranches.iter().sum::<u64>(), 1_000_000);
-# Ok::<(), Box<dyn std::error::Error>>(())
+# Ok::<(), stochastic_allocation::AllocationError>(())
 ```
 
 Each feasible ordered split is equally likely, including splits with equal or
@@ -37,32 +34,24 @@ tranche. Check each actual output against its own asset's rules and refresh the
 quote for the return leg. Bitcoin dust depends on the output script and relay
 fee policy. Show percentages only after computing the integer amounts.
 
-### Reproducible allocations
-
-```rust
-use stochastic_allocation::{allocate, AllocationConstraints};
-
-let constraints = AllocationConstraints::new(4, 10, 40)?;
-let allocations = allocate(100, &constraints, 42)?;
-assert_eq!(allocations.iter().sum::<u64>(), 100);
-# Ok::<(), stochastic_allocation::AllocationError>(())
-```
-
-The seed makes repeated calls reproducible. The generator is intended for
-reproducible allocation variation and tests; it is not cryptographically secure
-and does not promise perfectly uniform sampling.
-
 ## Public API
 
 - `AllocationConstraints::new(count, min, max)` validates inclusive per-item
   bounds and checked aggregate capacity.
-- `allocate(total, &constraints, seed)` returns exactly `count` `u64` amounts,
+- `allocate(total, &constraints)` returns exactly `count` `u64` amounts,
   each within bounds, whose sum is exactly `total`.
-- `AllocationError` reports invalid bounds, zero count, infeasible totals, and
-  integer overflow.
+- `AllocationError` reports invalid constraints, infeasible totals, integer
+  overflow, and failures to reserve memory or obtain OS randomness.
 
-Run `cargo test --all-features` for deterministic synthetic property-style
-checks and edge cases. See `examples/basic.rs` for a complete program.
+Run `cargo test` to check the distribution, bounds, totals, and error paths.
+See `examples/basic.rs` for a complete program.
+
+## Migrating from 0.1
+
+Remove `features = ["secure"]` from the dependency if present. Replace
+`allocate_secure(total, &bounds)` or `allocate(total, &bounds, seed)` with
+`allocate(total, &bounds)`. Handle errors directly as `AllocationError`,
+including `AllocationError::Entropy` if the OS random source fails.
 
 ## License
 

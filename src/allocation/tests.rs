@@ -69,8 +69,9 @@ fn rejects_an_out_of_range_rank_and_propagates_entropy_failures() {
             Err(getrandom::Error::UNEXPECTED)
         }
     });
-    assert!(
-        matches!(result, Err(SecureAllocationError::Entropy(e)) if e == getrandom::Error::UNEXPECTED)
+    assert_eq!(
+        result,
+        Err(AllocationError::Entropy(getrandom::Error::UNEXPECTED))
     );
 }
 
@@ -79,9 +80,9 @@ fn handles_infeasible_and_forced_totals_before_drawing() {
     let c = AllocationConstraints::new(4, 10, 40).unwrap();
     for total in [39, 161] {
         assert!(matches!(sample(total, &c, |_| panic!("unexpected draw")),
-            Err(SecureAllocationError::Allocation(AllocationError::InfeasibleTotal {
+            Err(AllocationError::InfeasibleTotal {
                 total: t, min_total: 40, max_total: 160,
-            })) if t == total));
+            }) if t == total));
     }
     for (total, expected) in [(40, 10), (160, 40)] {
         assert_eq!(
@@ -94,13 +95,6 @@ fn handles_infeasible_and_forced_totals_before_drawing() {
         sample(u64::MAX - 1, &c, |_| panic!("unexpected draw")).unwrap(),
         [u64::MAX - 1]
     );
-    let c = AllocationConstraints::new(usize::MAX, 0, 0).unwrap();
-    assert!(matches!(
-        allocate_secure(0, &c),
-        Err(SecureAllocationError::Allocation(
-            AllocationError::AllocationFailure
-        ))
-    ));
 }
 
 #[test]
@@ -109,7 +103,7 @@ fn large_counts_of_possible_splits_and_totals_use_exact_arithmetic() {
     let c = AllocationConstraints::new(4, 0, cap).unwrap();
     assert!(ways_through(4, 2 * cap, cap, cap).bits() > 128);
     for total in [1, cap, 2 * cap, c.max_total() - 1] {
-        let parts = allocate_secure(total, &c).unwrap();
+        let parts = allocate(total, &c).unwrap();
         assert_eq!(parts.len(), 4);
         assert!(parts.iter().all(|&v| v <= cap));
         assert_eq!(

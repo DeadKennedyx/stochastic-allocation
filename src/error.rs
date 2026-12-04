@@ -12,6 +12,8 @@ pub enum AllocationError {
     ArithmeticOverflow,
     /// The requested number of results could not be reserved in memory.
     AllocationFailure,
+    /// The operating system failed to supply a random draw.
+    Entropy(getrandom::Error),
     /// The requested total is outside the feasible aggregate bounds.
     InfeasibleTotal {
         total: u64,
@@ -29,6 +31,7 @@ impl fmt::Display for AllocationError {
             }
             Self::ArithmeticOverflow => write!(f, "integer overflow while validating allocation"),
             Self::AllocationFailure => write!(f, "could not reserve memory for allocation results"),
+            Self::Entropy(err) => write!(f, "could not obtain system randomness: {err}"),
             Self::InfeasibleTotal {
                 total,
                 min_total,
@@ -41,4 +44,11 @@ impl fmt::Display for AllocationError {
     }
 }
 
-impl Error for AllocationError {}
+impl Error for AllocationError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Entropy(err) => Some(err),
+            _ => None,
+        }
+    }
+}

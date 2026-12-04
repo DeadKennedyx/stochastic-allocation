@@ -1,6 +1,6 @@
 [package]
 name = "stochastic-allocation"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "A lightweight library for exact integer resource allocation under bounds"
 license = "MIT OR Apache-2.0"
@@ -9,16 +9,10 @@ repository = "https://github.com/DeadKennedyx/stochastic-allocation"
 keywords = ["allocation", "integer", "constraints"]
 categories = ["algorithms", "mathematics"]
 
-[package.metadata.docs.rs]
-features = ["secure"]
-
 [lib]
 name = "stochastic_allocation"
 path = "src/lib.rs"
 
-[features]
-secure = ["dep:getrandom", "dep:num-bigint"]
-
 [dependencies]
-getrandom = { version = "0.4", features = ["std"], optional = true }
-num-bigint = { version = "0.4", optional = true }
+getrandom = { version = "0.4", features = ["std"] }
+num-bigint = "0.4"

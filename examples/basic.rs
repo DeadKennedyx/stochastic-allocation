@@ -1,8 +1,8 @@
-use stochastic_allocation::{allocate, AllocationConstraints};
+use stochastic_allocation::{allocate, AllocationConstraints, AllocationError};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), AllocationError> {
     let constraints = AllocationConstraints::new(4, 10, 40)?;
-    let parts = allocate(100, &constraints, 42)?;
+    let parts = allocate(100, &constraints)?;
     println!("{parts:?} (total: {})", parts.iter().sum::<u64>());
     Ok(())
 }
